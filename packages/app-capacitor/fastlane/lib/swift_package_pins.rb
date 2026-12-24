@@ -49,8 +49,9 @@ class SwiftPackagePins
   def verify!(phase)
     return if (File.binread(@path) if File.exist?(@path)) == @committed
 
+    recovery = @committed ? 'Restore it' : 'Delete it, run `bun run mobile:sync`,'
     raise MismatchError,
           "#{@path} differs from HEAD #{phase} the release build; " \
-          'refusing an archive built with uncommitted Swift package pins'
+          "refusing an archive built with uncommitted Swift package pins. #{recovery} and build again."
   end
 end

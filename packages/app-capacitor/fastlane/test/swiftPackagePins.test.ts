@@ -125,4 +125,5 @@ test("a lockfile the build adds for a remote package refuses the archive", async
   const outcome = await archive("remote");
   expect(outcome.built).toBe(true);
   expect(outcome.error).toContain("differs from HEAD after the release build");
+  expect(outcome.error).toContain("Delete it, run `bun run mobile:sync`");
 });
