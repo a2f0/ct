@@ -27,7 +27,6 @@ function dashboardTheme(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), dashboardTheme()],
-  publicDir: false,
   define: {
     __CT_DASHBOARD_URL__: JSON.stringify(
       dashboardUrls[mode] ?? "https://ct-admin.a2f0.net",
