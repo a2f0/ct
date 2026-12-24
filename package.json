@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "workspaces": [
     "packages/*"
   ],
@@ -45,7 +45,7 @@
     "@biomejs/biome": "2.6.12",
     "@ct/api": "workspace:*",
     "@playwright/test": "1.66.1",
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.5.0",
     "happy-dom": "21.0.4",
     "turbo": "2.11.17",
     "typescript": "7.1.2",
