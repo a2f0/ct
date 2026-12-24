@@ -1,4 +1,4 @@
-type CompilerRunner = (command: string[], cwd: string) => number;
+type CompilerRunner = (command: string[], cwd: string) => number | null;
 
 export function checkDeclarations(
   buildCompiler: string,
