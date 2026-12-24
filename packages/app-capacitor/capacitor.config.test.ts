@@ -11,10 +11,15 @@ test("requires the oldest WebView that the bundle supports", async () => {
   expect(build.target).toContain(`chrome${config.android?.minWebViewVersion}`);
 });
 
-test("bundles the page that older WebViews show", async () => {
-  const page = Bun.file(
-    resolve(import.meta.dir, "public", config.server?.errorPath ?? ""),
-  );
-  expect(await page.exists()).toBe(true);
-  expect(await page.text()).not.toContain("<script");
+test("bundles the page that MainActivity shows on older WebViews", async () => {
+  const activity = await Bun.file(
+    resolve(
+      import.meta.dir,
+      "android/app/src/main/java/net/a2f0/ct/MainActivity.java",
+    ),
+  ).text();
+  const name = activity.match(/"\/([\w-]+\.html)"/)?.[1] ?? "";
+  const page = await Bun.file(resolve(import.meta.dir, "public", name)).text();
+  expect(page).toContain("WebView");
+  expect(page).not.toContain("<script");
 });

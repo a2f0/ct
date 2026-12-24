@@ -7,8 +7,8 @@ Android 8 (API 26) or later.
 
 On Android the dashboard also needs WebView 111 or later, the oldest browser
 that Vite builds for. Android 8 and 9 stop at WebView 138, but a device that
-never updated its WebView can have an older one. The app then shows
-`public/startup-error.html`, which asks for the update
+never updated its WebView can have an older one. `MainActivity` then shows
+`public/outdated-webview.html`, which asks for the update
 (`android.minWebViewVersion` in `capacitor.config.ts`).
 
 The shell bundles the dashboard UI and serves it from the WebView's own origin

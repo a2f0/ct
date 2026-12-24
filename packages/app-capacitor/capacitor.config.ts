@@ -13,12 +13,11 @@ const config: CapacitorConfig = {
   loggingBehavior: "none",
   android: {
     // The oldest WebView that runs the bundle: Vite's default browser target,
-    // which capacitor.config.test.ts compares. An older one would show a blank
-    // page, so it gets server.errorPath instead.
+    // which capacitor.config.test.ts compares. On an older one the page would
+    // stay blank, so MainActivity shows public/outdated-webview.html.
     minWebViewVersion: 111,
   },
   server: {
-    errorPath: "startup-error.html",
     androidScheme: "https",
     iosScheme: "capacitor",
   },
