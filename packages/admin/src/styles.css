@@ -36,6 +36,15 @@ button:disabled {
 a {
   color: inherit;
 }
+select {
+  min-width: 0;
+  max-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 9px 27px 9px 12px;
+  border-radius: 7px;
+  color: var(--ink);
+}
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
@@ -256,15 +265,6 @@ h1 span {
   align-items: center;
   color: var(--muted);
   font-size: 12px;
-}
-select {
-  min-width: 0;
-  max-width: 220px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 9px 27px 9px 12px;
-  border-radius: 7px;
-  color: var(--ink);
 }
 fieldset {
   border: 1px solid var(--line);
@@ -750,7 +750,7 @@ footer {
   font-size: 10px;
   color: var(--muted);
 }
-footer > span:first-child {
+.footer-brand {
   color: var(--ink);
   font-size: 16px;
   font-weight: 600;

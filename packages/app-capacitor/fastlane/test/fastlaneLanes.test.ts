@@ -85,14 +85,33 @@ puts JSON.generate(latest: latest, next: next_build[:build_number], calls: calls
 
 test("the signing keychain's cleanup restores the caller's default keychain", async () => {
   const result = await runLanes(`
+# The keychain lanes change the default keychain of the machine that runs them,
+# so refuse every way Ruby starts a process before calling them.
+refuse = ->(*command, **) { raise "unexpected process: #{command.inspect}" }
+require "pty"
+Kernel.module_eval do
+  %i[\` exec fork spawn system].each { |name| define_method(name) { |*command, **| refuse.call(*command) } }
+end
+[[Kernel, %i[\` exec fork spawn system]], [Process, %i[exec fork spawn]], [IO, %i[popen]], [PTY, %i[getpty spawn]]].each do |owner, names|
+  names.each { |name| owner.define_singleton_method(name) { |*command, **| refuse.call(*command) } }
+end
+Fastlane::Actions.define_singleton_method(:sh_control_output) { |*command, **| refuse.call(*command) }
+# Fastlane runs security through Security::Command.run. Answer only the commands
+# that creating, restoring, and deleting a keychain need.
 commands = []
-# Every fastlane shell helper (Actions.sh and the Action.sh that
-# create_keychain uses to list keychains) runs through sh_control_output.
-login = "    \\"/Users/me/Library/Keychains/login.keychain-db\\"\\n"
-Fastlane::Actions.define_singleton_method(:sh_control_output) do |*command, **|
-  command = command.join(" ")
+login_path = "/Users/me/Library/Keychains/My Login.keychain-db"
+login = "    \\"#{login_path}\\"\\n"
+fail_restore = false
+ok = Struct.new(:success?, :exitstatus).new(true, 0)
+failed = Struct.new(:success?, :exitstatus).new(false, 1)
+Security::Command.define_singleton_method(:run) do |*command, stdin: nil|
   commands << command
-  ["security default-keychain", "security list-keychains -d user"].include?(command) ? login : ""
+  subcommand = command[1] == "-i" ? stdin.to_s[/\\A"([^"]*)"/, 1] : command[1]
+  expected = %w[create-keychain default-keychain delete-keychain list-keychains set-keychain-settings unlock-keychain]
+  refuse.call(*command) unless command[0] == "security" && expected.include?(subcommand)
+  stdout = [%w[security default-keychain], %w[security list-keychains -d user]].include?(command) ? login : ""
+  restoring = subcommand == "default-keychain" && command.include?("-s")
+  Security::Command::Result.new(stdout, "", fail_restore && restoring ? failed : ok)
 end
 FastlaneCore::Helper.define_singleton_method(:keychain_path) { |name| "/tmp/#{name}-db" }
 restored = [true, false].map do |exists|
@@ -100,16 +119,32 @@ restored = [true, false].map do |exists|
   fastfile.define_singleton_method(:ios_signing_keychain_exists?) { |_name| exists }
   fastfile.send(:create_ios_signing_keychain, "ct-test", "secret")
   fastfile.send(:cleanup_ios_signing_keychain, "ct-test")
-  commands.select { |command| command.start_with?("security default-keychain -s") }
+  commands.select { |command| command[0..1] == %w[security default-keychain] && command.include?("-s") }
 end
-puts JSON.generate(restored)
+fail_restore = true
+restore_error = begin
+  fastfile.send(:cleanup_ios_signing_keychain, "ct-test")
+  nil
+rescue FastlaneCore::Interface::FastlaneError => e
+  e.message
+end
+puts JSON.generate(restored: restored, restoreError: restore_error)
 `);
-  const login =
-    'security default-keychain -s "/Users/me/Library/Keychains/login.keychain-db"';
-  for (const commands of result) {
-    expect(commands.at(0)).toContain("ct-test");
-    expect(commands.at(-1)).toBe(login);
+  const loginPath = "/Users/me/Library/Keychains/My Login.keychain-db";
+  for (const commands of result.restored) {
+    expect(commands.at(0).at(-1)).toContain("ct-test");
+    expect(commands.at(-1)).toEqual([
+      "security",
+      "default-keychain",
+      "-d",
+      "user",
+      "-s",
+      loginPath,
+    ]);
   }
+  expect(result.restoreError).toBe(
+    `Could not restore '${loginPath}' as the default keychain`,
+  );
 });
 
 test("external TestFlight distribution waits for build processing", async () => {

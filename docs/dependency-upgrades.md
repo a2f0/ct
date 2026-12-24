@@ -32,6 +32,19 @@ checkout's `GEM_HOME`, `GEM_PATH`, or Bundler configuration. Update dependency,
 Ruby, and Bundler locks in separate Bundler operations, and select the stable Bundler
 version explicitly. Keep frozen installation enabled outside those update operations.
 
+The Gemfile holds `rexml` at 3.4.4. Later releases return nil from the formatter call
+whose result CFPropertyList 3.0.8 uses, so writing a property list fails.
+CFPropertyList 3.0.9 needs Ruby older than 3.2, and `xcodeproj` does not allow 4.x.
+Remove the pin once `xcodeproj` allows a
+[CFPropertyList release](https://github.com/ckruse/CFPropertyList/releases) that works
+with newer `rexml`; `fastlane/test/readiness.test.ts` fails while it does not. Until
+then, check `rexml` 3.4.4 for advisories on every upgrade.
+
+Fastlane runs keychain commands through the `security` gem, not its shell helper. Tests
+that call the signing keychain lanes must stub `Security::Command.run` and refuse every
+other way Ruby starts a process, or they change the default keychain of the machine that
+runs them. Before raising Fastlane, run such a test on the current version first.
+
 ## Native owners
 
 Capacitor's core, CLI, Android, and iOS packages move together. Compare the installed
@@ -75,12 +88,16 @@ Report remaining advisory IDs, owning direct dependency paths, exposure, and the
 revisit condition. A clean Ruby or npm audit is not coverage of native Maven/Swift
 artifacts, store signing, or deployment state.
 
-When `web-ext` retains vulnerable `deepmerge` or `minimatch` transitive versions,
-trace the owners of
-[GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) and
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), and
-verify whether exposure is confined to development-only extension tooling. Do not
-suppress the findings or force incompatible transitive majors. Revisit on a
+`web-ext` pins `addons-linter`, whose `cheerio` 1.x holds vulnerable `parse5`
+([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)), `domutils`
+([GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf),
+[GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr)), and `css-what`
+([GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4)) versions.
+`web-ext` also depends directly on `multimatch`, which holds `minimatch` 10
+([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)). The fixes are
+new majors outside those ranges. Verify that exposure stays confined to development-only
+extension linting of this repository's own files. Do not suppress the findings or force
+incompatible transitive majors. Revisit on a
 [web-ext release](https://github.com/mozilla/web-ext/releases) that adopts patched
 owners/ranges, and rerun extension lint/build/tests and the full audit.
 

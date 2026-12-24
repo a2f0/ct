@@ -109,7 +109,6 @@ The public privacy policy at /privacy on the dashboard host
 listings and the app; change it in the same commit as any change here that it
 describes.
 
-
 App attribution comes only from the explicit tracker app option or the nearest
 valid data-ct-app boundary, never from DOM text, IDs, class names, or iframe URLs.
 App names are bounded lowercase slugs and must not identify users. Environment is
