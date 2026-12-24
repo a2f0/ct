@@ -52,8 +52,9 @@ CLI templates and the [Capacitor 9 migration requirements](https://capacitorjs.c
 before changing Gradle, Android Gradle Plugin, AndroidX, Cordova, Java, SDK levels,
 or deployment targets. These are a compatibility group, not independent latest-version
 pins. Capacitor 9 needs Node 24, Xcode 27, and Android SDK 37. Release builds run R8, so
-test a release build, including the password prompt, after changing native code or
-dependencies. CT-owned Credential Manager dependencies must also remain compatible with
+test a release build after changing native code or dependencies. Test its password prompt
+on Android 13 or earlier too, where Credential Manager loads its provider by reflection.
+CT-owned Credential Manager dependencies must also remain compatible with
 the declared Android minimum SDK and native credentials plugin.
 
 `bun run mobile:sync` regenerates `CapApp-SPM/Package.swift`; commit it, then verify a
