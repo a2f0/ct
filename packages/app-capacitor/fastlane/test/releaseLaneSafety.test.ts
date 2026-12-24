@@ -110,6 +110,10 @@ describe("Fastlane store-release safety", () => {
     expect(iosFastfile).toContain(
       "IOS_PACKAGE_RESOLVED_PATH = File.join(IOS_PROJECT_PATH, 'project.xcworkspace/xcshareddata/swiftpm/Package.resolved')",
     );
+    // Only remote packages need pins; Capacitor builds from node_modules.
+    const manifest = await Bun.file(
+      resolve(packageRoot, "ios/App/CapApp-SPM/Package.swift"),
+    ).text();
     expect(
       await Bun.file(
         resolve(
@@ -117,7 +121,7 @@ describe("Fastlane store-release safety", () => {
           "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
         ),
       ).exists(),
-    ).toBe(true);
+    ).toBe(manifest.includes("url:"));
   });
 
   test("only ios profiles may write match signing state", async () => {

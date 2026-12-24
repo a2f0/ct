@@ -21,8 +21,12 @@ const config: CapacitorConfig = {
     // release builds.
     CapacitorHttp: { enabled: true },
     // The page draws under the system bars from the first frame and pads
-    // itself with their insets (src/shell.css).
-    SystemBars: { initialViewportFitValueHint: "cover" },
+    // itself with their insets (src/shell.css). The icon color also follows the
+    // Android inset variables (src/systemBars.ts), which only "css" sets.
+    SystemBars: {
+      initialViewportFitValueHint: "cover",
+      insetsHandling: "css",
+    },
   },
 };
 

@@ -3,10 +3,10 @@
 require 'open3'
 
 # Holds an iOS release archive to the Swift package pins committed at HEAD.
-# Package.resolved's originHash covers the checkout's absolute path, so no
-# committed value matches every machine. With a stale local package cache,
-# Xcode's automatic resolution then re-resolves to the newest versions the
-# manifests allow and rewrites the pins. The archive also disables automatic
+# Xcode writes Package.resolved only for remote packages. Capacitor and its
+# plugins build from node_modules, so normally there is no file; one that
+# appears means a package came from the network, usually because the plugins
+# were reinstalled without a sync. The archive also disables automatic
 # resolution; this refuses a lockfile that differs from HEAD before or after
 # the build, including one a previously rejected build left behind.
 class SwiftPackagePins
@@ -30,17 +30,24 @@ class SwiftPackagePins
 
   private
 
+  # nil when HEAD tracks no lockfile, whose directory then need not exist.
   def committed_contents
-    stdout, status = Open3.capture2(
-      'git', '-C', File.dirname(@path), 'show', "HEAD:./#{File.basename(@path)}", binmode: true
-    )
-    raise MismatchError, "#{@path} is not committed at HEAD" unless status.success?
+    directory = Pathname(@path).ascend.find(&:directory?)
+    file = Pathname(@path).relative_path_from(directory).to_s
+    return nil if git(directory, 'ls-tree', '--name-only', 'HEAD', '--', file).empty?
+
+    git(directory, 'show', "HEAD:./#{file}")
+  end
+
+  def git(directory, *)
+    stdout, status = Open3.capture2('git', '-C', directory.to_s, *, binmode: true)
+    raise MismatchError, "Could not read #{@path} at HEAD" unless status.success?
 
     stdout
   end
 
   def verify!(phase)
-    return if File.binread(@path) == @committed
+    return if (File.binread(@path) if File.exist?(@path)) == @committed
 
     raise MismatchError,
           "#{@path} differs from HEAD #{phase} the release build; " \

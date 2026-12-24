@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 const helperPath = resolve(import.meta.dir, "../lib/swift_package_pins.rb");
 
 const archiveScript = `
+require "fileutils"
 require "json"
 require ARGV.fetch(0)
 path = ARGV.fetch(1)
@@ -13,7 +14,10 @@ built = false
 begin
   result = SwiftPackagePins.verify_around(path) do
     built = true
-    File.write(path, "{ \\"pins\\" : [\\"2.0.1\\"] }\\n") if ARGV.fetch(2) == "rewrite"
+    if ["rewrite", "remote"].include?(ARGV.fetch(2))
+      FileUtils.mkdir_p(File.dirname(path))
+      File.write(path, "{ \\"pins\\" : [\\"2.0.1\\"] }\\n")
+    end
     "built"
   end
   puts JSON.generate(built: built, result: result)
@@ -47,7 +51,11 @@ async function run(command: string[], cwd: string) {
 
 async function archive(scenario: string) {
   const root = await mkdtemp(join(tmpdir(), "swift-package-pins-"));
-  const path = join(root, "Package.resolved");
+  const local = scenario === "local" || scenario === "remote";
+  const path = join(
+    root,
+    local ? "swiftpm/Package.resolved" : "Package.resolved",
+  );
   try {
     const git = (...args: string[]) =>
       run(
@@ -66,8 +74,11 @@ async function archive(scenario: string) {
         root,
       );
     await git("init", "-q");
-    await Bun.write(path, '{ "pins" : ["2.0.0"] }\n');
-    if (scenario !== "uncommitted") {
+    await git("commit", "-q", "--allow-empty", "-m", "no pins");
+    if (!local) {
+      await Bun.write(path, '{ "pins" : ["2.0.0"] }\n');
+    }
+    if (!local && scenario !== "uncommitted") {
       await git("add", "Package.resolved");
       await git("commit", "-q", "-m", "pins");
     }
@@ -103,5 +114,15 @@ test("pins the build rewrites refuse the archive afterwards", async () => {
 test("an uncommitted lockfile refuses the archive", async () => {
   const outcome = await archive("uncommitted");
   expect(outcome.built).toBe(false);
-  expect(outcome.error).toContain("is not committed at HEAD");
+  expect(outcome.error).toContain("differs from HEAD before the release build");
+});
+
+test("an archive of local packages needs no lockfile or its directory", async () => {
+  expect(await archive("local")).toEqual({ built: true, result: "built" });
+});
+
+test("a lockfile the build adds for a remote package refuses the archive", async () => {
+  const outcome = await archive("remote");
+  expect(outcome.built).toBe(true);
+  expect(outcome.error).toContain("differs from HEAD after the release build");
 });

@@ -9,6 +9,7 @@
       "!!**/dist",
       "!!**/node_modules",
       "!!**/.wrangler",
+      "!!**/CapApp-SPM/symlinks",
       "!!playwright-report",
       "!!test-results",
       "!!**/.turbo"
