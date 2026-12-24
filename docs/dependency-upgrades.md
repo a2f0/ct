@@ -41,8 +41,9 @@ with newer `rexml`; `fastlane/test/readiness.test.ts` fails while it does not. U
 then, check `rexml` 3.4.4 for advisories on every upgrade.
 
 Fastlane runs keychain commands through the `security` gem, not its shell helper. Tests
-that call the signing keychain lanes must stub `Security::Command.run` and refuse any
-other process, or they change the default keychain of the machine that runs them.
+that call the signing keychain lanes must stub `Security::Command.run` and refuse every
+other way Ruby starts a process, or they change the default keychain of the machine that
+runs them. Before raising Fastlane, run such a test on the current version first.
 
 ## Native owners
 

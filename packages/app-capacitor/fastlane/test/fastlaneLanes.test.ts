@@ -85,10 +85,20 @@ puts JSON.generate(latest: latest, next: next_build[:build_number], calls: calls
 
 test("the signing keychain's cleanup restores the caller's default keychain", async () => {
   const result = await runLanes(`
+# The keychain lanes change the default keychain of the machine that runs them,
+# so refuse every way Ruby starts a process before calling them.
+refuse = ->(*command, **) { raise "unexpected process: #{command.inspect}" }
+require "pty"
+Kernel.module_eval do
+  %i[\` exec fork spawn system].each { |name| define_method(name) { |*command, **| refuse.call(*command) } }
+end
+[[Kernel, %i[\` exec fork spawn system]], [Process, %i[exec fork spawn]], [IO, %i[popen]], [PTY, %i[getpty spawn]]].each do |owner, names|
+  names.each { |name| owner.define_singleton_method(name) { |*command, **| refuse.call(*command) } }
+end
+Fastlane::Actions.define_singleton_method(:sh_control_output) { |*command, **| refuse.call(*command) }
+# Fastlane runs security through Security::Command.run. Answer only the commands
+# that creating, restoring, and deleting a keychain need.
 commands = []
-# Fastlane's create_keychain and delete_keychain actions and the missing-file
-# fallback all run through Security::Command.run instead of a shell. Any other
-# process fails the test, so it can never change this machine's keychains.
 login_path = "/Users/me/Library/Keychains/My Login.keychain-db"
 login = "    \\"#{login_path}\\"\\n"
 fail_restore = false
@@ -96,15 +106,12 @@ ok = Struct.new(:success?, :exitstatus).new(true, 0)
 failed = Struct.new(:success?, :exitstatus).new(false, 1)
 Security::Command.define_singleton_method(:run) do |*command, stdin: nil|
   commands << command
-  stdout = [["security", "default-keychain"], ["security", "list-keychains", "-d", "user"]].include?(command) ? login : ""
-  restoring = command[0..1] == %w[security default-keychain] && command.include?("-s")
+  subcommand = command[1] == "-i" ? stdin.to_s[/\\A"([^"]*)"/, 1] : command[1]
+  expected = %w[create-keychain default-keychain delete-keychain list-keychains set-keychain-settings unlock-keychain]
+  refuse.call(*command) unless command[0] == "security" && expected.include?(subcommand)
+  stdout = [%w[security default-keychain], %w[security list-keychains -d user]].include?(command) ? login : ""
+  restoring = subcommand == "default-keychain" && command.include?("-s")
   Security::Command::Result.new(stdout, "", fail_restore && restoring ? failed : ok)
-end
-Fastlane::Actions.define_singleton_method(:sh_control_output) do |*command, **|
-  raise "unexpected shell command: #{command.join(' ')}"
-end
-Open3.define_singleton_method(:capture3) do |*command, **|
-  raise "unexpected process spawn: #{command.inspect}"
 end
 FastlaneCore::Helper.define_singleton_method(:keychain_path) { |name| "/tmp/#{name}-db" }
 restored = [true, false].map do |exists|
