@@ -3,7 +3,13 @@
 The CT app for iOS and Android: the dashboard from `packages/admin` in a native
 Capacitor shell, with the same administrator accounts. There is one store app,
 `net.a2f0.ct`, and no staging app. Releases require iOS 16 or later and
-Android 7 (API 24) or later.
+Android 8 (API 26) or later.
+
+On Android the dashboard also needs WebView 111 or later, the oldest browser
+that Vite builds for. Android 8 and 9 stop at WebView 138, but a device that
+never updated its WebView can have an older one. `MainActivity` then shows
+`public/outdated-webview.html`, which asks for the update
+(`android.minWebViewVersion` in `capacitor.config.ts`).
 
 The shell bundles the dashboard UI and serves it from the WebView's own origin
 (`capacitor://localhost` on iOS, `https://localhost` on Android). Its API
@@ -76,11 +82,12 @@ both native projects. Those outputs are gitignored. CI runs the same sync and
 fails if it changes a tracked native file. `bun run mobile:ios` and
 `bun run mobile:android` sync and open Xcode or Android Studio.
 
-The iOS project uses Swift Package Manager. Release archives resolve packages
-only from the committed
-`ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`;
-refresh it with `xcodebuild -resolvePackageDependencies` after changing
-Capacitor packages, and commit it. `ios/App/App/PrivacyInfo.xcprivacy` declares
+The iOS project uses Swift Package Manager and compiles Capacitor and its plugins
+from `node_modules`, so it needs Xcode 27 and no `Package.resolved`. The sync also
+points the installed plugins at that copy of Capacitor: run `bun run mobile:sync`
+after every `bun install` that changes them, or Xcode refuses to resolve packages.
+Release archives refuse a `Package.resolved` that is not committed.
+`ios/App/App/PrivacyInfo.xcprivacy` declares
 the administrator's email address, linked to the account for app functionality,
 and no tracking; App Store Connect's App Privacy answers must agree.
 

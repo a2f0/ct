@@ -219,8 +219,8 @@ different startup timing windows; test both when changing the preference protoco
 
 Keep Bun, packageManager, CI, exact dependency pins and the lockfile aligned.
 Ruby is pinned in .ruby-version and .mise.toml for the app's Fastlane bundle;
-after changing Capacitor packages, commit the refreshed Swift Package.resolved,
-and expect CI to fail if `bun run mobile:sync` changes a tracked native file. Use
+after changing Capacitor packages, commit what `bun run mobile:sync` changes in the
+native projects, because CI fails if it changes a tracked native file. Use
 the installed update-dependencies skill for upgrades. Validate Worker dry-runs,
 the package tarball and both browser suites. Update agent-tool skills and
 permission rules only with agents:sync; do not edit managed files. Image generation uses agent-tool's declared

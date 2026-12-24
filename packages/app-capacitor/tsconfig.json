@@ -9,6 +9,7 @@
     "fastlane/**/*.ts",
     "scripts/**/*.ts",
     "capacitor.config.ts",
+    "capacitor.config.test.ts",
     "vite.config.ts"
   ]
 }

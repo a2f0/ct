@@ -31,15 +31,15 @@
     "store:build-numbers": "NATIVE_RELEASE_TIER=production bundle exec fastlane store_build_numbers"
   },
   "dependencies": {
-    "@capacitor/app": "8.1.3",
-    "@capacitor/core": "8.7.2",
-    "@capacitor/text-zoom": "8.0.2",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/text-zoom": "9.0.3",
     "@ct/admin": "workspace:*"
   },
   "devDependencies": {
-    "@capacitor/android": "8.7.2",
-    "@capacitor/cli": "8.7.2",
-    "@capacitor/ios": "8.7.2",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/ios": "9.2.1",
     "@vitejs/plugin-react": "6.4.0",
     "vite": "8.4.6"
   }

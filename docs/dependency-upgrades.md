@@ -48,19 +48,22 @@ runs them. Before raising Fastlane, run such a test on the current version first
 ## Native owners
 
 Capacitor's core, CLI, Android, and iOS packages move together. Compare the installed
-CLI templates and the [Capacitor 8 migration requirements](https://capacitorjs.com/docs/updating/8-0)
+CLI templates and the [Capacitor 9 migration requirements](https://capacitorjs.com/docs/updating/9-0)
 before changing Gradle, Android Gradle Plugin, AndroidX, Cordova, Java, SDK levels,
 or deployment targets. These are a compatibility group, not independent latest-version
-pins. In particular, Gradle 9/AGP 9 and Cordova 15 are not implied by a Capacitor 8
-patch. Revisit when a stable Capacitor migration adopts them and both native builds
-and sign-in flows pass. CT-owned Credential Manager dependencies must also remain
-compatible with the declared Android minimum SDK and native credentials plugin.
+pins. Capacitor 9 needs Node 24, Xcode 27, and Android SDK 37. Release builds run R8, so
+test a release build after changing native code or dependencies. Test its password prompt
+on Android 13 or earlier too, where Credential Manager loads its provider by reflection.
+CT-owned Credential Manager dependencies must also remain compatible with
+the declared Android minimum SDK and native credentials plugin.
 
-`bun run mobile:sync` regenerates `CapApp-SPM/Package.swift`; resolve the matching
-Swift package graph with Xcode and commit its `Package.resolved`, then verify a
-second sync produces no drift. Read the [Capacitor release notes](https://github.com/ionic-team/capacitor/releases)
-and [SwiftPM package](https://github.com/ionic-team/capacitor-swift-pm) rather than
-hand-editing a revision. Build iOS Simulator and Android artifacts sequentially on
+`bun run mobile:sync` regenerates `CapApp-SPM/Package.swift`; commit it, then verify a
+second sync produces no drift. It also links the installed `@capacitor/ios` into the
+ignored `CapApp-SPM/symlinks` and rewrites the `Package.swift` of each installed plugin,
+so sync again after reinstalling packages. The link leads into `node_modules`, where a
+formatter would edit Capacitor's own files, so `biome.json` excludes it.
+Read the [Capacitor release notes](https://github.com/ionic-team/capacitor/releases)
+before upgrading. Build iOS Simulator and Android artifacts sequentially on
 space-constrained hosts. Test an explicitly owned device, with only one Maestro
 run on the machine. An unsigned or ad-hoc simulator build is not an App Store
 signing/readiness result; release signing and store actions require separate scope.
