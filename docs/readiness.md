@@ -83,10 +83,9 @@ source edits during builds. Build numbering follows the
   iPhone and iPad screenshot uploads. `precheck` scans the editable listing
   for common metadata problems.
 - Android: bundle manifest and structure, version/SDK, the complete merged
-  permission list, JAR signature, and native-library inventory; the exact
-  version code on the requested track, a matching Play bundle hash, and the
-  `en-US` listing and phone screenshots. Release builds are not minified, so
-  the R8 mapping check is not applicable.
+  permission list, JAR signature, R8 mapping, and native-library inventory; the
+  exact version code on the requested track, a matching Play bundle hash, and
+  the `en-US` listing and phone screenshots.
 - `IOS_READINESS_EXPECTATIONS` in `fastlane/lanes/ios.rb` and
   `ANDROID_READINESS_EXPECTATIONS` in `fastlane/lanes/android.rb` hold what
   each artifact must contain. Change them with the privacy manifest, the

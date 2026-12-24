@@ -35,7 +35,7 @@ ANDROID_RELEASE_VERSION_CODE_PROPERTY = 'ctVersionCode'
 # What the readiness lane expects the App Bundle to hold: WebView networking,
 # Credential Manager's AndroidX Biometric dependency, and AndroidX's unexported
 # receivers. The biometric permissions do not expose biometric data to CT.
-# Release builds are not minified.
+# R8 minifies release builds, so the bundle must carry the mapping.
 ANDROID_READINESS_EXPECTATIONS = {
   identifier: NATIVE_APP_IDENTIFIER,
   permissions: %W[
@@ -44,7 +44,7 @@ ANDROID_READINESS_EXPECTATIONS = {
     android.permission.USE_FINGERPRINT
     #{NATIVE_APP_IDENTIFIER}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
   ],
-  minified: false
+  minified: true
 }.freeze
 
 def connected_android_device_serials

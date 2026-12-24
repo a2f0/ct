@@ -580,7 +580,7 @@ puts JSON.generate(
           "android.permission.USE_FINGERPRINT",
           `${app}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`,
         ],
-        minified: false,
+        minified: true,
       },
       resolve(repoRoot, "tools/from-env.jar"),
     ],
