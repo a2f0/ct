@@ -48,7 +48,7 @@ are unchanged, and it serves no robots.txt of its own.
 
 ## Administrator accounts
 
-CT uses Better Auth 1.7.15 with the direct D1 adapter, the same email/password
+CT uses Better Auth 1.7.32 with the direct D1 adapter, the same email/password
 stack as Balebase. It has an independent secret and database tables. Migration
 0005_admin_auth.sql creates auth_user, auth_account, auth_session,
 auth_verification and auth_rate_limit with the schema expected by this version;

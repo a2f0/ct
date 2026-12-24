@@ -326,7 +326,7 @@ export function App() {
           </div>
         )}
         <footer>
-          <span>
+          <span className="footer-brand">
             ct. <span className="muted">Keep it simple. Make it count.</span>
           </span>
           <span className="downloads">
