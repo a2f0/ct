@@ -32,6 +32,16 @@ checkout's `GEM_HOME`, `GEM_PATH`, or Bundler configuration. Update dependency,
 Ruby, and Bundler locks in separate Bundler operations, and select the stable Bundler
 version explicitly. Keep frozen installation enabled outside those update operations.
 
+The Gemfile pins `psych` to `~> 5.5, >= 5.5.4` for security. `rdoc` 8 no longer depends
+on `psych`, so without this entry `Gemfile.lock` omits it and Fastlane and RuboCop load
+the `5.3.1` copy built into Ruby 4.0.10, which is affected by
+[GHSA-cc8r-2g8f-7gh9](https://github.com/ruby/psych/security/advisories/GHSA-cc8r-2g8f-7gh9),
+[GHSA-g66p-mmhj-j648](https://github.com/ruby/psych/security/advisories/GHSA-g66p-mmhj-j648),
+and
+[GHSA-jq8v-72r3-49jr](https://github.com/ruby/psych/security/advisories/GHSA-jq8v-72r3-49jr).
+The range states the first fixed version (`5.5.4`), and `Gemfile.lock` fixes the exact
+installed release. Remove the entry once the pinned Ruby bundles `psych` 5.5.4 or newer.
+
 The Gemfile holds `rexml` at 3.4.4. Later releases return nil from the formatter call
 whose result CFPropertyList 3.0.8 uses, so writing a property list fails.
 CFPropertyList 3.0.9 needs Ruby older than 3.2, and `xcodeproj` does not allow 4.x.
@@ -87,6 +97,9 @@ Do not deploy Workers or apply remote migrations as part of a dependency refresh
 ## Audit constraints
 
 Audit the baseline and candidate locks against the same registry/advisory sources.
+`bun audit` does not read `Gemfile.lock`, so audit `packages/app-capacitor/Gemfile.lock`
+and Ruby's built-in default gems (any gem omitted from the lock loads Ruby's built-in
+copy) against the [Ruby advisory database](https://github.com/rubysec/ruby-advisory-db).
 Report remaining advisory IDs, owning direct dependency paths, exposure, and the
 revisit condition. A clean Ruby or npm audit is not coverage of native Maven/Swift
 artifacts, store signing, or deployment state.
