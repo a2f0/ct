@@ -5,6 +5,8 @@ source 'https://rubygems.org'
 ruby file: '../../.ruby-version'
 
 gem 'fastlane', '~> 2.243'
+# docs/dependency-upgrades.md: fastlane and RuboCop would otherwise load Ruby's built-in copy.
+gem 'psych', '~> 5.5', '>= 5.5.4'
 # docs/dependency-upgrades.md: CFPropertyList 3 cannot write plists with a newer one.
 gem 'rexml', '3.4.4'
 gem 'rubocop', '~> 1.90'
