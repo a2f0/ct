@@ -21,17 +21,18 @@ lockfile, skills, rules, and `.agent-tool-{skills,permissions}.json`.
 
 ## Validation & shipping
 
-Validate: `bun run check`, `verify`, `test`, `build`, `package:smoke`,
-`test:browser`; test behavior changes. `CI / verify` gates merges; pre-push is
-static-only (run targeted tests first; read CI via
+Validate: `bun run verify` (`check`, `test`, `build`, `package:smoke`) and
+`bun run test:browser`; test behavior changes. `CI / verify` gates merges;
+pre-push is static-only (run targeted tests first; read CI via
 `agent-tool pr logs --head <commit>`).
 
 Ship via `ship-pr` (`agent-tool versions prepare` for `packages/client` when
 needed). Merges never deploy Workers or publish apps (a client bump may trigger
 npm publish): deploy Workers only when requested via `bun run deploy`
 (`deploy:preview` changes no remote state); upload store builds only when
-requested via `packages/app-capacitor/README.md` lanes after
-`app-store-readiness` + `docs/readiness.md` audits in the PR.
+requested via `packages/app-capacitor/README.md` lanes, and audit candidates
+with `app-store-readiness` + `docs/readiness.md` before store submission
+(record findings in the PR).
 
 ## Output capture
 
@@ -56,8 +57,8 @@ Never stop/wait/ask on low disk/`ENOSPC`: run
   prompts/stdin, never password args). Keep auth tables separate from clicks
   (admin sessions aren't visitor IDs); never expose data or site metadata
   before authorization.
-- **Zero-PII clicks**: Never add raw text, form values, URLs, user/visitor IDs,
-  visitor profiles, session IDs, hashed IPs, or fingerprints—only
+- **Click data limits**: Never add raw text, form values, URLs, user/visitor
+  IDs, visitor profiles, session IDs, hashed IPs, or fingerprints—only
   server-recorded request IP + coarse Cloudflare location (`docs/privacy.md`).
   Client stays inert until `init`, honors opt-outs before capture/flush,
   refuses automated browsers; per-tracker `overrideGpc` bypasses only GPC when
@@ -70,5 +71,6 @@ Never stop/wait/ask on low disk/`ENOSPC`: run
 
 Keep stateful flows explicit (`explicit-state-machines`): in
 `packages/admin/src`, tag states `status`, colocate reducer/test
-(`pager.ts`/`pager.test.ts`), and use `type` events + request id. Client
-tracker scheduler fields are orthogonal SDK concerns, not phases.
+(`pager.ts`/`pager.test.ts`), and use `type` events, tagging async events with
+a request id so only the current request can finish. Client tracker scheduler
+fields are orthogonal SDK concerns, not phases.
