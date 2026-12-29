@@ -27,17 +27,19 @@ static-only (run targeted tests first; read CI via
 `agent-tool pr logs --head <commit>`).
 
 Ship via `ship-pr` (`agent-tool versions prepare` for `packages/client` when
-needed). Merges never deploy or publish: deploy manually via `bun run deploy`
-(`deploy:preview` changes no remote state); upload store builds only on request
-via `packages/app-capacitor/README.md` lanes after `app-store-readiness` +
-`docs/readiness.md` audits in the PR.
+needed). Merges never deploy Workers or publish apps (a client bump may trigger
+npm publish): deploy Workers only when requested via `bun run deploy`
+(`deploy:preview` changes no remote state); upload store builds only when
+requested via `packages/app-capacitor/README.md` lanes after
+`app-store-readiness` + `docs/readiness.md` audits in the PR.
 
 ## Output capture
 
 Run Bun tests via `bun run agent-tool bun test --log [-- args...]` and noisy
 finite commands via `bun run agent:run --label <name> -- <cmd>`; inspect
-`bun run agent:logs <log>` before accepting exit 0. Run `check`, `verify`,
-reviews, previews, and interactive tools directly.
+`bun run agent:logs <log>` before accepting exit 0, and never narrow suites or
+silence warnings. Run `check`, `verify`, reviews, previews, and interactive
+tools directly.
 
 ## Disk space
 
@@ -66,6 +68,7 @@ Never stop/wait/ask on low disk/`ENOSPC`: run
 
 ## State machines
 
-In `packages/admin/src`, tag states `status`, colocate reducer/test
-(`pager.ts`/`pager.test.ts`), and use `type` events + request id for async
-work. Client tracker scheduler fields are orthogonal SDK concerns, not phases.
+Keep stateful flows explicit (`explicit-state-machines`): in
+`packages/admin/src`, tag states `status`, colocate reducer/test
+(`pager.ts`/`pager.test.ts`), and use `type` events + request id. Client
+tracker scheduler fields are orthogonal SDK concerns, not phases.
